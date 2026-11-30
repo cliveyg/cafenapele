@@ -3,7 +3,10 @@ A dockerized version of [TastyIgniter](https://github.com/tastyigniter/TastyIgni
 
 ## Usage
 ```sh
-cp .env.example .env     # edit passwords, and set APP_URL to e.g. http://<pi-ip>:8080
+cp .env.example .env     # edit passwords, and set APP_URL to e.g. https://<pi-ip>
+mkdir -p docker/certs && openssl req -x509 -nodes -newkey rsa:2048 -days 3650 \
+  -subj "/CN=cafenapele" -addext "subjectAltName=DNS:cafenapele,DNS:cafenapelepos,IP:<pi-ip>" \
+  -keyout docker/certs/cafenapele.key -out docker/certs/cafenapele.crt   # self-signed TLS cert
 docker compose up -d --build
 docker compose exec app php artisan igniter:install   # one-off: set up DB tables and admin user
 ```
