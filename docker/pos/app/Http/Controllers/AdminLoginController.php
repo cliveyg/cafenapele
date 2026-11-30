@@ -13,6 +13,15 @@ use Illuminate\Validation\ValidationException;
 
 class AdminLoginController extends Login
 {
+    // The base controller derives view paths from this class's namespace (app.http),
+    // so the igniter.user views used by Login must be added back explicitly.
+    protected function definePaths(): void
+    {
+        parent::definePaths();
+
+        array_unshift($this->viewPath, 'igniter.user::');
+    }
+
     public function onLogin(): RedirectResponse
     {
         $data = $this->validate(post(), [
