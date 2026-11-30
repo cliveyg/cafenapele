@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (! Schema::hasTable('admin_users')) {
+            return;
+        }
+
         Schema::table('admin_users', function (Blueprint $table): void {
             $table->string('email')->nullable()->change();
         });

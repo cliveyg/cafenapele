@@ -9,6 +9,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (! Schema::hasTable('admin_users')) {
+            return;
+        }
+
         $duplicates = DB::table('admin_users')
             ->select('username', DB::raw('COUNT(*) as total'))
             ->groupBy('username')
