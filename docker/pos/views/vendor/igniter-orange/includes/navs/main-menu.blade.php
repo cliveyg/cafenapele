@@ -1,8 +1,9 @@
 <div>
     <ul class="nav navbar-nav">
+        @php $staffLoggedIn = \Igniter\User\Facades\AdminAuth::isLogged() @endphp
         @foreach ($menuItems as $navItem)
             @continue($navItem->code === 'register')
-            @continue(Auth::isLogged() && $navItem->code === 'login')
+            @continue(($staffLoggedIn || Auth::isLogged()) && $navItem->code === 'login')
             @continue(!Auth::isLogged() && in_array($navItem->code, ['account', 'recent-orders']))
             <li
                 @class(['nav-item', 'dropdown' => $navItem->items])
@@ -31,5 +32,10 @@
                 @endif
             </li>
         @endforeach
+        @if ($staffLoggedIn)
+            <li class="nav-item">
+                <a id="navbar-logout" class="nav-link fw-medium" href="{{ admin_url('logout') }}">Logout</a>
+            </li>
+        @endif
     </ul>
 </div>
