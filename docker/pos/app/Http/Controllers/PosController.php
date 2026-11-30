@@ -58,7 +58,7 @@ class PosController extends Controller
             'order' => $orderRow,
             'pos' => $pos,
             'tableName' => $pos->dining_table_id
-                ? DB::table('dining_tables')->where('id', $pos->dining_table_id)->value('name') ?? 'Removed table'
+                ? DB::table('dining_tables')->where('id', $pos->dining_table_id)->value('name') ?? __('pos.removed_table')
                 : null,
             'items' => self::orderItems($order),
         ]);
@@ -110,13 +110,13 @@ class PosController extends Controller
         $existing = Order::findOrFail($order);
         abort_unless($pos && (int) $existing->location_id === (int) Location::getId(), 404);
         if ($existing->processed) {
-            return redirect()->route('pos.orders')->with('error', 'Paid orders cannot be edited.');
+            return redirect()->route('pos.orders')->with('error', __('pos.paid_order_not_editable'));
         }
         if (!$this->canManageOrder($pos->staff_id)) {
-            return redirect()->route('pos.orders')->with('error', 'Only the server who opened this order, or a manager or owner, can edit it.');
+            return redirect()->route('pos.orders')->with('error', __('pos.not_order_owner_edit'));
         }
         if ($cartManager->getCart()->count()) {
-            return redirect()->route('pos.orders')->with('error', 'Add or discard the items on the menu before opening another order.');
+            return redirect()->route('pos.orders')->with('error', __('pos.finish_menu_items_first'));
         }
 
         $request->session()->put('pos', [
@@ -140,27 +140,27 @@ class PosController extends Controller
             'version' => ['nullable', 'required_with:order_id', 'integer', 'min:1'],
         ]);
         if (Auth::check()) {
-            throw ValidationException::withMessages(['name' => 'Sign out of the customer account before placing a staff order.']);
+            throw ValidationException::withMessages(['name' => __('pos.customer_session_active')]);
         }
         $staff = AdminAuth::user();
         if (!$staff) {
-            throw ValidationException::withMessages(['name' => 'Log in to the staff admin before placing orders.']);
+            throw ValidationException::withMessages(['name' => __('pos.staff_login_required')]);
         }
         $staffId = $staff->getKey();
         if ($data['token'] !== $request->session()->get('pos.token')) {
-            throw ValidationException::withMessages(['name' => 'This cart is no longer current. Reload the page.']);
+            throw ValidationException::withMessages(['name' => __('pos.stale_cart_reload_page')]);
         }
         if ((int) ($data['order_id'] ?? 0) !== (int) $request->session()->get('pos.order_id', 0)
             || (int) ($data['version'] ?? 0) !== (int) $request->session()->get('pos.version', 0)) {
-            throw ValidationException::withMessages(['name' => 'This cart is no longer current. Reload the order before saving.']);
+            throw ValidationException::withMessages(['name' => __('pos.stale_cart_reload_order')]);
         }
         if (!empty($data['table_id']) && !array_key_exists($data['table_id'], self::tables(Location::getId()))) {
-            throw ValidationException::withMessages(['table_id' => 'Select an available table.']);
+            throw ValidationException::withMessages(['table_id' => __('pos.select_available_table')]);
         }
         $cart = $cartManager->getCart();
         $hasItems = $cart->count() > 0;
         if (!$hasItems && empty($data['order_id'])) {
-            throw ValidationException::withMessages(['name' => 'Add at least one item before placing the order.']);
+            throw ValidationException::withMessages(['name' => __('pos.add_item_before_order')]);
         }
         if ($hasItems) {
             $cartManager->validateContents();
@@ -175,10 +175,10 @@ class PosController extends Controller
                 $order = Order::whereKey($id)->lockForUpdate()->firstOrFail();
                 if (!$pos || $order->processed
                     || (int) $pos->version !== (int) $data['version']) {
-                    throw ValidationException::withMessages(['name' => 'This order changed or was paid. Reload it before saving.']);
+                    throw ValidationException::withMessages(['name' => __('pos.order_changed_or_paid')]);
                 }
                 if (!$this->canManageOrder($pos->staff_id)) {
-                    throw ValidationException::withMessages(['name' => 'Only the server who opened this order, or a manager or owner, can change it.']);
+                    throw ValidationException::withMessages(['name' => __('pos.not_order_owner_change')]);
                 }
                 abort_unless((int) $order->location_id === (int) Location::getId(), 404);
             } else {
@@ -190,7 +190,7 @@ class PosController extends Controller
                 $order->save();
                 $statusId = setting('default_order_status');
                 if (!$statusId || !$order->updateOrderStatus($statusId, ['notify' => false])) {
-                    throw ValidationException::withMessages(['name' => 'A default order status must be configured.']);
+                    throw ValidationException::withMessages(['name' => __('pos.default_status_missing')]);
                 }
             }
 
@@ -224,7 +224,7 @@ class PosController extends Controller
         $cartManager->getCart()->destroy();
         $request->session()->forget('pos');
 
-        return redirect()->route('pos.orders')->with('success', 'Order saved.');
+        return redirect()->route('pos.orders')->with('success', __('pos.order_saved'));
     }
 
     /**
@@ -274,13 +274,13 @@ class PosController extends Controller
             $orderModel = Order::whereKey($order)->lockForUpdate()->firstOrFail();
             abort_unless($pos && (int) $orderModel->location_id === (int) Location::getId(), 404);
             if (!$this->canManageOrder($pos->staff_id)) {
-                throw ValidationException::withMessages(['version' => 'Only the server who opened this order, or a manager or owner, can change it.']);
+                throw ValidationException::withMessages(['version' => __('pos.not_order_owner_change')]);
             }
             if ($orderModel->processed) {
-                throw ValidationException::withMessages(['version' => 'Paid orders cannot be changed.']);
+                throw ValidationException::withMessages(['version' => __('pos.paid_order_not_changeable')]);
             }
             if ((int) $pos->version !== (int) $data['version']) {
-                throw ValidationException::withMessages(['version' => 'This order changed. Reload it before removing items.']);
+                throw ValidationException::withMessages(['version' => __('pos.order_changed_reload_items')]);
             }
             $item = $orderModel->menus()->whereKey($orderMenu)->firstOrFail();
             $orderModel->menu_options()->where('order_menu_id', $item->getKey())->delete();
@@ -298,7 +298,7 @@ class PosController extends Controller
             $request->session()->put('pos.version', $newVersion);
         }
 
-        return redirect(restaurant_url('local/menus'))->with('success', 'Item removed.');
+        return redirect(restaurant_url('local/menus'))->with('success', __('pos.item_removed'));
     }
 
     /**
@@ -318,13 +318,13 @@ class PosController extends Controller
             $orderModel = PosOrder::whereKey($order)->lockForUpdate()->firstOrFail();
             abort_unless($pos && (int) $orderModel->location_id === (int) Location::getId(), 404);
             if (!$this->canManageOrder($pos->staff_id)) {
-                throw ValidationException::withMessages(['version' => 'Only the server who opened this order, or a manager or owner, can mark it paid.']);
+                throw ValidationException::withMessages(['version' => __('pos.not_order_owner_paid')]);
             }
             if ($orderModel->processed) {
                 return;
             }
             if ((int) $pos->version !== (int) $data['version']) {
-                throw ValidationException::withMessages(['version' => 'This order changed. Reload the order list before marking it paid.']);
+                throw ValidationException::withMessages(['version' => __('pos.order_changed_reload_list')]);
             }
 
             $this->lockAndValidateStock($orderModel);
@@ -335,7 +335,7 @@ class PosController extends Controller
             ]);
         }, 3);
 
-        return redirect()->route('pos.orders')->with('success', 'Order marked paid.');
+        return redirect()->route('pos.orders')->with('success', __('pos.order_marked_paid'));
     }
 
     private function lockAndValidateStock(Order $order): void
@@ -353,7 +353,7 @@ class PosController extends Controller
         foreach ($items as $item) {
             $menu = $menus->get($item->menu_id);
             if (!$menu) {
-                throw ValidationException::withMessages(['version' => 'An ordered item no longer exists. The order was not marked paid.']);
+                throw ValidationException::withMessages(['version' => __('pos.ordered_item_missing')]);
             }
             $stock = PosStock::lock($menu, $order->location_id);
             $quantities[$stock->id] = ($quantities[$stock->id] ?? 0) + $item->quantity;
@@ -362,12 +362,12 @@ class PosController extends Controller
         foreach ($options as $option) {
             $item = $itemsById->get($option->order_menu_id);
             if (!$item) {
-                throw ValidationException::withMessages(['version' => 'An ordered option has no item. The order was not marked paid.']);
+                throw ValidationException::withMessages(['version' => __('pos.ordered_option_no_item')]);
             }
             $link = $optionLinks->get($option->menu_option_value_id);
             $value = $link ? $optionValues->get($link->option_value_id) : null;
             if (!$value) {
-                throw ValidationException::withMessages(['version' => 'An ordered option no longer exists. The order was not marked paid.']);
+                throw ValidationException::withMessages(['version' => __('pos.ordered_option_missing')]);
             }
             $stock = PosStock::lock($value, $order->location_id);
             $quantities[$stock->id] = ($quantities[$stock->id] ?? 0) + $option->quantity * $item->quantity;
@@ -375,7 +375,7 @@ class PosController extends Controller
         $stocks = Stock::whereIn('id', array_keys($quantities))->orderBy('id')->lockForUpdate()->get();
         foreach ($stocks as $stock) {
             if (!$stock->checkStock($quantities[$stock->id])) {
-                throw ValidationException::withMessages(['version' => 'There is not enough stock to mark this order paid.']);
+                throw ValidationException::withMessages(['version' => __('pos.insufficient_stock')]);
             }
         }
     }

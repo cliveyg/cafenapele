@@ -77,7 +77,10 @@ class PosStaleCartTest extends TestCase
             (new PosController)->save($request, $cart, $orders);
             $this->fail('A stale form must not be saved.');
         } catch (ValidationException $exception) {
-            $this->assertStringContainsString('no longer current', $exception->errors()['name'][0]);
+            $this->assertContains($exception->errors()['name'][0], [
+                __('pos.stale_cart_reload_page'),
+                __('pos.stale_cart_reload_order'),
+            ]);
         }
     }
 }
