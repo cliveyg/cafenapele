@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Orders</title>
+    <title>{{ __('pos.orders') }}</title>
     <style>
         body { font: 16px system-ui, sans-serif; max-width: 56rem; margin: auto; padding: 1rem; color: #202124; }
         a, button { font: inherit; }
@@ -16,38 +16,38 @@
     </style>
 </head>
 <body>
-    <h1>Orders</h1>
+    <h1>{{ __('pos.orders') }}</h1>
     @if(session('success')) <p class="success">{{ session('success') }}</p> @endif
     @if(session('error')) <p class="error">{{ session('error') }}</p> @endif
     @if($errors->any()) <p class="error">{{ $errors->first() }}</p> @endif
-    <a class="button" href="{{ restaurant_url('local/menus') }}">Menu</a>
-    <form method="post" action="{{ route('pos.new') }}" style="display:inline" onsubmit="return confirm('Discard the items currently on the menu and start a new order?')">
+    <a class="button" href="{{ restaurant_url('local/menus') }}">{{ __('pos.menu') }}</a>
+    <form method="post" action="{{ route('pos.new') }}" style="display:inline" onsubmit="return confirm('{{ __('pos.confirm_new_order') }}')">
         @csrf
-        <button class="primary" type="submit">New order</button>
+        <button class="primary" type="submit">{{ __('pos.new_order') }}</button>
     </form>
     @forelse($orders as $order)
         <article class="order">
             <h2>#{{ $order->order_id }} &middot; {{ $order->first_name }}</h2>
-            <p><a href="{{ route('pos.orders.show', $order->order_id) }}">View items</a></p>
-            <p>Table: {{ $order->dining_table_id ? ($order->table_name ?? 'Removed table') : '<none>' }}</p>
-            <p>{{ currency_format($order->order_total) }} &middot; {{ $order->processed ? 'Paid' : 'Unpaid' }}</p>
-            <p>Opened by {{ $order->staff_name ?? 'unknown' }}</p>
+            <p><a href="{{ route('pos.orders.show', $order->order_id) }}">{{ __('pos.view_items') }}</a></p>
+            <p>{{ __('pos.table') }}: {{ $order->dining_table_id ? ($order->table_name ?? __('pos.removed_table')) : __('pos.none') }}</p>
+            <p>{{ currency_format($order->order_total) }} &middot; {{ $order->processed ? __('pos.paid') : __('pos.unpaid') }}</p>
+            <p>{{ __('pos.opened_by', ['name' => $order->staff_name ?? __('pos.unknown')]) }}</p>
             @if(!$order->processed && $order->can_manage)
                 <div class="actions">
                     <form method="post" action="{{ route('pos.edit', $order->order_id) }}">
                         @csrf
-                        <button type="submit">Edit order</button>
+                        <button type="submit">{{ __('pos.edit_order') }}</button>
                     </form>
-                    <form method="post" action="{{ route('pos.paid', $order->order_id) }}" onsubmit="return confirm('Mark this order as paid externally?')">
+                    <form method="post" action="{{ route('pos.paid', $order->order_id) }}" onsubmit="return confirm('{{ __('pos.confirm_mark_paid') }}')">
                         @csrf
                         <input type="hidden" name="version" value="{{ $order->version }}">
-                        <button class="primary" type="submit">Mark paid</button>
+                        <button class="primary" type="submit">{{ __('pos.mark_paid') }}</button>
                     </form>
                 </div>
             @endif
         </article>
     @empty
-        <p>No orders yet.</p>
+        <p>{{ __('pos.no_orders_yet') }}</p>
     @endforelse
 </body>
 </html>

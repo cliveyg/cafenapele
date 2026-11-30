@@ -13,7 +13,7 @@
                         <label
                             for="input-username"
                             class="form-label"
-                        >Username</label>
+                        >{{ __('pos.username') }}</label>
                         <input name="username" type="text" id="input-username" class="form-control" autocomplete="username"/>
                         {!! form_error('username', '<span class="text-danger">', '</span>') !!}
                     </div>

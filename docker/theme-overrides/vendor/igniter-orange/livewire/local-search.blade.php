@@ -4,7 +4,7 @@
             @lang('igniter.orange::default.menu_menu')
         </a>
         <a class="btn w-100 btn-outline-secondary btn-lg mt-2" href="{{ route('pos.orders') }}">
-            View Orders
+            {{ __('pos.view_orders') }}
         </a>
     </div>
 @else

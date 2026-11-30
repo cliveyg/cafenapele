@@ -51,10 +51,10 @@
         @endforeach
         @if ($staffLoggedIn)
             <li class="nav-item">
-                <a id="navbar-admin" class="nav-link fw-medium" href="{{ admin_url() }}">Admin</a>
+                <a id="navbar-admin" class="nav-link fw-medium" href="{{ admin_url() }}">{{ __('pos.admin') }}</a>
             </li>
             <li class="nav-item">
-                <a id="navbar-logout" class="nav-link fw-medium" href="{{ admin_url('logout') }}">Logout</a>
+                <a id="navbar-logout" class="nav-link fw-medium" href="{{ admin_url('logout') }}">{{ __('pos.logout') }}</a>
             </li>
         @endif
     </ul>
