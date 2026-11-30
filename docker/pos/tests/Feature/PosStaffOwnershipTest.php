@@ -46,9 +46,34 @@ class PosStaffOwnershipTest extends TestCase
         $this->assertTrue((bool) Order::find($order->getKey())->processed);
     }
 
+    public function test_cashier_can_mark_another_servers_order_paid(): void
+    {
+        $order = $this->openOrderBy($this->staffUser());
+        $cashier = $this->staffUser();
+        $cashier->groups()->attach(UserGroup::factory()->create(['user_group_name' => 'Cashiers']));
+        AdminAuth::login($cashier);
+
+        $this->markPaid($order);
+
+        $this->assertTrue((bool) Order::find($order->getKey())->processed);
+    }
+
+    public function test_cashier_sees_pay_controls_but_not_edit_for_another_servers_order(): void
+    {
+        $this->openOrderBy($this->staffUser());
+        $cashier = $this->staffUser();
+        $cashier->groups()->attach(UserGroup::factory()->create(['user_group_name' => 'Cashiers']));
+        AdminAuth::login($cashier);
+
+        $orders = (new PosController)->index()->getData()['orders'];
+
+        $this->assertTrue((bool) $orders->first()->can_pay);
+        $this->assertFalse((bool) $orders->first()->can_manage);
+    }
+
     private function markPaid(Order $order): void
     {
-        $request = Request::create('/pos/orders/'.$order->getKey().'/paid', 'POST', ['version' => 1]);
+        $request = Request::create('/pos/orders/'.$order->getKey().'/paid', 'POST', ['version' => 1, 'payment_method' => 'cash']);
         $request->setLaravelSession($this->app['session']->driver());
 
         (new PosController)->paid($request, $order->getKey());

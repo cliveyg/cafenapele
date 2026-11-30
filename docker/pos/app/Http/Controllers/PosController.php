@@ -20,12 +20,19 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PosController extends Controller
 {
     private const array MANAGER_GROUPS = ['managers', 'owners'];
+
+    private const array CASHIER_GROUPS = ['cashiers'];
+
+    public const array PAYMENT_METHODS = ['pix', 'credit_card', 'debit_card', 'cash'];
+
+    private const float SERVICE_CHARGE_RATE = 0.10;
 
     public function index(): View
     {
@@ -36,15 +43,17 @@ class PosController extends Controller
             ->where('orders.location_id', Location::getId())
             ->select('orders.order_id', 'orders.first_name', 'orders.order_total', 'orders.processed',
                 'pos.version', 'pos.staff_id', 'pos.dining_table_id', 'dining_tables.name as table_name',
+                'pos.payment_method', 'pos.service_charge', 'pos.tip_amount',
                 'staff.name as staff_name')
             ->orderByDesc('orders.order_id')->get()
             ->map(function ($order): object {
                 $order->can_manage = $this->canManageOrder($order->staff_id);
+                $order->can_pay = $this->canPayOrder($order->staff_id);
 
                 return $order;
             });
 
-        return view('pos.orders', compact('orders'));
+        return view('pos.orders', ['orders' => $orders, 'paymentMethods' => self::PAYMENT_METHODS]);
     }
 
     public function show(int $order): View
@@ -74,9 +83,25 @@ class PosController extends Controller
             return true;
         }
 
-        return $staff->groups
+        return $this->inGroups(self::MANAGER_GROUPS);
+    }
+
+    private function canPayOrder(?int $staffId): bool
+    {
+        if (!AdminAuth::user()) {
+            return false;
+        }
+
+        return $this->canManageOrder($staffId) || $this->inGroups(self::CASHIER_GROUPS);
+    }
+
+    private function inGroups(array $groups): bool
+    {
+        $staff = AdminAuth::user();
+
+        return $staff && $staff->groups
             ->pluck('user_group_name')
-            ->contains(fn (string $group): bool => in_array(strtolower($group), self::MANAGER_GROUPS, true));
+            ->contains(fn (string $group): bool => in_array(strtolower($group), $groups, true));
     }
 
     public static function tables(int $locationId): array
@@ -312,12 +337,17 @@ class PosController extends Controller
 
     public function paid(Request $request, int $order): RedirectResponse
     {
-        $data = $request->validate(['version' => ['required', 'integer', 'min:1']]);
+        $data = $request->validate([
+            'version' => ['required', 'integer', 'min:1'],
+            'payment_method' => ['required', Rule::in(self::PAYMENT_METHODS)],
+            'waive_service_charge' => ['nullable', 'boolean'],
+            'amount_tendered' => ['nullable', 'numeric', 'min:0', 'max:999999999.99'],
+        ]);
         DB::transaction(function () use ($order, $data): void {
             $pos = DB::table('cafenapele_pos_orders')->where('order_id', $order)->lockForUpdate()->first();
             $orderModel = PosOrder::whereKey($order)->lockForUpdate()->firstOrFail();
             abort_unless($pos && (int) $orderModel->location_id === (int) Location::getId(), 404);
-            if (!$this->canManageOrder($pos->staff_id)) {
+            if (!$this->canPayOrder($pos->staff_id)) {
                 throw ValidationException::withMessages(['version' => __('pos.not_order_owner_paid')]);
             }
             if ($orderModel->processed) {
@@ -327,15 +357,40 @@ class PosController extends Controller
                 throw ValidationException::withMessages(['version' => __('pos.order_changed_reload_list')]);
             }
 
+            $amounts = $this->paymentAmounts($orderModel, (bool) ($data['waive_service_charge'] ?? false), $data['amount_tendered'] ?? null);
             $this->lockAndValidateStock($orderModel);
             $orderModel->markAsPaymentProcessed();
             DB::table('cafenapele_pos_orders')->where('order_id', $order)->update([
+                'payment_method' => $data['payment_method'],
+                'service_charge' => $amounts['service'],
+                'service_charge_waived' => $amounts['waived'],
+                'amount_tendered' => $amounts['tendered'],
+                'tip_amount' => $amounts['tip'],
                 'version' => $pos->version + 1,
                 'updated_at' => now(),
             ]);
         }, 3);
 
         return redirect()->route('pos.orders')->with('success', __('pos.order_marked_paid'));
+    }
+
+    /**
+     * The service charge is 10% of the order total unless waived. Any tendered amount above the
+     * amount due is kept as a tip.
+     *
+     * @return array{service: float, waived: bool, tendered: float, tip: float}
+     */
+    private function paymentAmounts(Order $order, bool $waived, mixed $tendered): array
+    {
+        $base = round((float) $order->order_total, 2);
+        $service = $waived ? 0.0 : round($base * self::SERVICE_CHARGE_RATE, 2);
+        $due = round($base + $service, 2);
+        $received = $tendered === null || $tendered === '' ? $due : round((float) $tendered, 2);
+        if ($received < $due) {
+            throw ValidationException::withMessages(['version' => __('pos.amount_below_due', ['amount' => currency_format($due)])]);
+        }
+
+        return ['service' => $service, 'waived' => $waived, 'tendered' => $received, 'tip' => round($received - $due, 2)];
     }
 
     private function lockAndValidateStock(Order $order): void
