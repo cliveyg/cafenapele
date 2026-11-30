@@ -34,14 +34,6 @@
                         </button>
                     </div>
 
-                    <div class="form-group">
-                        <p class="reset-password text-right">
-                            <a href="{{ admin_url('login/reset') }}">
-                                @lang('igniter.user::default.login.text_forgot_password')
-                            </a>
-                        </p>
-                    </div>
-
                 {!! form_close() !!}
             </div>
         </div>
