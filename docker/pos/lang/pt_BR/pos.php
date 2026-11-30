@@ -72,4 +72,6 @@ return [
     'amount_received' => 'Valor recebido',
     'amount_below_due' => 'O valor recebido é menor que o total devido (:amount).',
     'tip' => 'Gorjeta',
+    'dashboard_service_charge' => 'Total de Taxa de Serviço',
+    'dashboard_tip' => 'Total de Gorjetas',
 ];

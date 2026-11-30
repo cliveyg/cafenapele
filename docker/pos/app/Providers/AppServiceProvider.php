@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Http\Controllers\AdminLoginController;
 use App\Http\Controllers\PosController;
 use App\Http\Requests\StaffRequest;
+use App\Listeners\PosDashboardCards;
 use App\Livewire\StaffLogin;
 use Igniter\Cart\Http\Middleware\CartMiddleware;
 use Igniter\Flame\Exception\ApplicationException;
@@ -42,6 +43,7 @@ class AppServiceProvider extends ServiceProvider
         // Booted after the theme registers its components, so this replaces the customer login.
         $this->app->booted(function (): void {
             Livewire::component('igniter-orange::login', StaffLogin::class);
+            (new PosDashboardCards)->registerCards();
         });
 
         Event::listen('igniter.orange.checkCheckoutSecurity', function (): void {

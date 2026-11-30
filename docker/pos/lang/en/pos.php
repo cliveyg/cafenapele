@@ -65,6 +65,8 @@ return [
     'amount_received' => 'Amount received',
     'amount_below_due' => 'The amount received is less than the total due (:amount).',
     'tip' => 'Tip',
+    'dashboard_service_charge' => 'Total Service Charge',
+    'dashboard_tip' => 'Total Tips',
     'order_changed_reload_list' => 'This order changed. Reload the order list before marking it paid.',
     'order_changed_reload_items' => 'This order changed. Reload it before removing items.',
     'paid_order_not_changeable' => 'Paid orders cannot be changed.',

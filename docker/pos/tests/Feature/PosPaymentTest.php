@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\PosController;
+use App\Listeners\PosDashboardCards;
 use Igniter\Cart\Models\Order;
 use Igniter\Local\Facades\Location;
 use Igniter\User\Facades\AdminAuth;
@@ -76,6 +77,21 @@ class PosPaymentTest extends TestCase
         $this->expectException(ValidationException::class);
 
         $this->markPaid($order, ['payment_method' => 'bitcoin']);
+    }
+
+    public function test_dashboard_cards_total_service_charge_and_tips_of_paid_orders_only(): void
+    {
+        $paid = $this->cashierOrder(100);
+        $this->markPaid($paid, ['amount_tendered' => '125']);
+        $waived = $this->cashierOrder(100);
+        $this->markPaid($waived, ['waive_service_charge' => '1', 'amount_tendered' => '100']);
+        $unpaid = $this->cashierOrder(100);
+
+        $cards = new PosDashboardCards;
+        $noScope = fn($query) => $query->whereIn('orders.order_id', [$paid->getKey(), $waived->getKey(), $unpaid->getKey()]);
+
+        $this->assertSame(currency_format(10), $cards->getValue('pos_service_charge', null, null, $noScope));
+        $this->assertSame(currency_format(15), $cards->getValue('pos_tip', null, null, $noScope));
     }
 
     private function markPaid(Order $order, array $input = []): void
