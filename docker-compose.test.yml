@@ -1,8 +1,42 @@
-# Test-only override. Mounts the POS feature tests into the app container.
-# Not used in production. Usage:
-#   docker compose -f docker-compose.yml -f docker-compose.test.yml up -d app
-#   docker compose -f docker-compose.yml -f docker-compose.test.yml exec app php artisan test --filter=Pos
+# Test-only override. Runs the POS feature tests against a disposable MySQL
+# database, never the live one. Services only start with --profile test.
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml --profile test run --rm app-test php artisan test --testsuite=Feature
 services:
-  app:
+  db-test:
+    image: mysql:8.0
+    container_name: tastyigniter-db-test
+    profiles: ["test"]
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: tastyigniter_test
+      MYSQL_USER: tastyigniter
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  app-test:
+    build: .
+    container_name: tastyigniter-app-test
+    profiles: ["test"]
+    depends_on:
+      db-test:
+        condition: service_healthy
+    environment:
+      APP_ENV: testing
+      APP_DEBUG: "true"
+      DB_CONNECTION: mysql
+      DB_HOST: db-test
+      DB_PORT: 3306
+      DB_DATABASE: tastyigniter_test
+      DB_USERNAME: tastyigniter
+      DB_PASSWORD: ${DB_PASSWORD}
     volumes:
       - ./docker/pos/tests/Feature:/var/www/html/tests/Feature:ro
