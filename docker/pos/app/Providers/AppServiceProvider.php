@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Http\Controllers\AdminLoginController;
 use App\Http\Controllers\PosController;
 use App\Http\Requests\StaffRequest;
+use App\Livewire\StaffLogin;
 use Igniter\Cart\Http\Middleware\CartMiddleware;
 use Igniter\Flame\Exception\ApplicationException;
 use Igniter\Local\Http\Middleware\CheckLocation;
@@ -13,6 +14,7 @@ use Igniter\User\Http\Requests\UserRequest;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,6 +38,11 @@ class AppServiceProvider extends ServiceProvider
                 Route::post('/orders/{order}/items/{orderMenu}/remove', [PosController::class, 'removeItem'])->name('items.remove');
                 Route::post('/new', [PosController::class, 'newOrder'])->name('new');
             });
+
+        // Booted after the theme registers its components, so this replaces the customer login.
+        $this->app->booted(function (): void {
+            Livewire::component('igniter-orange::login', StaffLogin::class);
+        });
 
         Event::listen('igniter.orange.checkCheckoutSecurity', function (): void {
             throw new ApplicationException('Customer checkout is disabled. Use the POS to place orders.');
