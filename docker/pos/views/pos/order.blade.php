@@ -20,34 +20,7 @@
     <p>{{ __('pos.table') }}: {{ $tableName ?? __('pos.none') }}</p>
     <p>{{ __('pos.status') }}: {{ $order->processed ? __('pos.paid') : __('pos.unpaid') }}</p>
 
-    @if($items->isEmpty())
-        <p>{{ __('pos.no_items_on_order_yet') }}</p>
-    @else
-        <table>
-            <thead>
-                <tr>
-                    <th>{{ __('pos.item') }}</th>
-                    <th class="num">{{ __('pos.qty') }}</th>
-                    <th class="num">{{ __('pos.subtotal') }}</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($items as $item)
-                    <tr>
-                        <td>{{ $item->name }}</td>
-                        <td class="num">{{ $item->quantity }}</td>
-                        <td class="num">{{ currency_format($item->subtotal) }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-            <tfoot>
-                <tr>
-                    <th colspan="2">{{ __('pos.total') }}</th>
-                    <th class="num">{{ currency_format($order->order_total) }}</th>
-                </tr>
-            </tfoot>
-        </table>
-    @endif
+    @include('pos.bill', ['items' => $items, 'bill' => $bill, 'order' => $order, 'waivable' => false])
 
     <div class="actions">
         <a class="button" href="{{ restaurant_url('local/menus') }}">{{ __('pos.menu') }}</a>

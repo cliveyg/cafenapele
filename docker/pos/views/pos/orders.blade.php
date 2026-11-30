@@ -14,6 +14,11 @@
         .payment { display: grid; gap: .4rem; max-width: 22rem; }
         .error { color: #a00000; }
         .success { color: #166534; }
+        table { width: 100%; border-collapse: collapse; margin: .5rem 0; }
+        th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #ddd; }
+        td.num, th.num { text-align: right; }
+        .breakdown th { font-weight: normal; }
+        .breakdown tr:last-child th, .breakdown tr:last-child td { font-weight: bold; }
     </style>
 </head>
 <body>
@@ -29,13 +34,17 @@
     @forelse($orders as $order)
         <article class="order">
             <h2>#{{ $order->order_id }} &middot; {{ $order->first_name }}</h2>
-            <p><a href="{{ route('pos.orders.show', $order->order_id) }}">{{ __('pos.view_items') }}</a></p>
-            <p>{{ __('pos.table') }}: {{ $order->dining_table_id ? ($order->table_name ?? __('pos.removed_table')) : __('pos.none') }}</p>
-            <p>{{ currency_format($order->order_total) }} &middot; {{ $order->processed ? __('pos.paid') : __('pos.unpaid') }}</p>
+            <p>{{ __('pos.table') }}: {{ $order->dining_table_id ? ($order->table_name ?? __('pos.removed_table')) : __('pos.none') }} &middot; {{ $order->processed ? __('pos.paid') : __('pos.unpaid') }}</p>
             <p>{{ __('pos.opened_by', ['name' => $order->staff_name ?? __('pos.unknown')]) }}</p>
             @if($order->processed && $order->payment_method)
-                <p>{{ __('pos.payment_method') }}: {{ __('pos.payment_'.$order->payment_method) }} &middot; {{ __('pos.service_charge') }}: {{ currency_format($order->service_charge) }} &middot; {{ __('pos.tip') }}: {{ currency_format($order->tip_amount) }}</p>
+                <p>{{ __('pos.payment_method') }}: {{ __('pos.payment_'.$order->payment_method) }}</p>
             @endif
+            @include('pos.bill', [
+                'items' => $order->items,
+                'bill' => $order->bill,
+                'order' => $order,
+                'waivable' => !$order->processed && $order->can_pay,
+            ])
             @if(!$order->processed && ($order->can_manage || $order->can_pay))
                 <div class="actions">
                     @if($order->can_manage)
@@ -45,7 +54,7 @@
                         </form>
                     @endif
                     @if($order->can_pay)
-                        <form method="post" action="{{ route('pos.paid', $order->order_id) }}" class="payment" onsubmit="return confirm('{{ __('pos.confirm_mark_paid') }}')">
+                        <form id="pay-{{ $order->order_id }}" method="post" action="{{ route('pos.paid', $order->order_id) }}" class="payment" onsubmit="return confirm('{{ __('pos.confirm_mark_paid') }}')">
                             @csrf
                             <input type="hidden" name="version" value="{{ $order->version }}">
                             <label>{{ __('pos.payment_method') }}
@@ -55,7 +64,6 @@
                                     @endforeach
                                 </select>
                             </label>
-                            <label><input type="checkbox" name="waive_service_charge" value="1"> {{ __('pos.waive_service_charge') }}</label>
                             <label>{{ __('pos.amount_received') }}
                                 <input type="number" name="amount_tendered" min="0" step="0.01">
                             </label>
@@ -69,5 +77,17 @@
     @empty
         <p>{{ __('pos.no_orders_yet') }}</p>
     @endforelse
+    <script>
+        document.querySelectorAll('[data-service-toggle]').forEach(function (box) {
+            box.addEventListener('change', function () {
+                var article = box.closest('article');
+                var service = article.querySelector('[data-service]');
+                var total = article.querySelector('[data-bill-total]');
+                var waived = box.checked;
+                service.textContent = waived ? service.dataset.off : service.dataset.on;
+                total.textContent = waived ? total.dataset.off : total.dataset.on;
+            });
+        });
+    </script>
 </body>
 </html>

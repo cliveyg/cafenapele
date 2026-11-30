@@ -49,6 +49,8 @@ class PosController extends Controller
             ->map(function ($order): object {
                 $order->can_manage = $this->canManageOrder($order->staff_id);
                 $order->can_pay = $this->canPayOrder($order->staff_id);
+                $order->items = self::orderItems($order->order_id);
+                $order->bill = $this->bill($order, $order);
 
                 return $order;
             });
@@ -70,7 +72,24 @@ class PosController extends Controller
                 ? DB::table('dining_tables')->where('id', $pos->dining_table_id)->value('name') ?? __('pos.removed_table')
                 : null,
             'items' => self::orderItems($order),
+            'bill' => $this->bill($orderRow, $pos),
         ]);
+    }
+
+    private function bill(object $order, object $pos): array
+    {
+        $base = round((float) $order->order_total, 2);
+        $service = $order->processed
+            ? round((float) $pos->service_charge, 2)
+            : round($base * self::SERVICE_CHARGE_RATE, 2);
+
+        return [
+            'base' => $base,
+            'service' => $service,
+            'total' => round($base + $service, 2),
+            'tip' => round((float) $pos->tip_amount, 2),
+            'rate' => self::SERVICE_CHARGE_RATE,
+        ];
     }
 
     private function canManageOrder(?int $staffId): bool
