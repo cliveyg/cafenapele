@@ -57,4 +57,4 @@
         </button>
     </form>
 @endif
-<a href="{{ route('pos.orders') }}" class="btn btn-outline-secondary w-100 mt-2">View orders</a>
+<a href="{{ route('pos.orders') }}" class="btn btn-outline-secondary w-100 mt-2">View Orders</a>
