@@ -4,12 +4,14 @@ namespace App\Providers;
 
 use App\Http\Controllers\AdminLoginController;
 use App\Http\Controllers\PosController;
+use App\Http\Requests\PosSettingsRequest;
 use App\Http\Requests\StaffRequest;
 use App\Listeners\PosDashboardCards;
 use App\Livewire\StaffLogin;
 use Igniter\Cart\Http\Middleware\CartMiddleware;
 use Igniter\Flame\Exception\ApplicationException;
 use Igniter\Local\Http\Middleware\CheckLocation;
+use Igniter\System\Models\Settings as SettingsModel;
 use Igniter\User\Http\Controllers\Login;
 use Igniter\User\Http\Requests\UserRequest;
 use Illuminate\Support\Facades\Event;
@@ -44,7 +46,39 @@ class AppServiceProvider extends ServiceProvider
         $this->app->booted(function (): void {
             Livewire::component('igniter-orange::login', StaffLogin::class);
             (new PosDashboardCards)->registerCards();
+
+            SettingsModel::registerCallback(fn(SettingsModel $settings) => $settings->registerSettingItems('core', [
+                'pos_service_charge' => [
+                    'label' => 'lang:pos.service_charge_setting_title',
+                    'description' => 'lang:pos.service_charge_setting_description',
+                    'icon' => 'fa fa-percent',
+                    'priority' => 90,
+                    'permissions' => ['Site.Settings'],
+                    'request' => PosSettingsRequest::class,
+                    'form' => [
+                        'toolbar' => [
+                            'buttons' => [
+                                'save' => [
+                                    'label' => 'lang:igniter::admin.button_save',
+                                    'class' => 'btn btn-primary',
+                                    'data-request' => 'onSave',
+                                    'data-progress-indicator' => 'igniter::admin.text_saving',
+                                ],
+                            ],
+                        ],
+                        'fields' => [
+                            'pos_service_charge' => [
+                                'label' => 'lang:pos.service_charge_setting_label',
+                                'type' => 'number',
+                                'default' => 10,
+                                'comment' => 'lang:pos.service_charge_setting_help',
+                            ],
+                        ],
+                    ],
+                ],
+            ]));
         });
+
 
         Event::listen('igniter.orange.checkCheckoutSecurity', function (): void {
             throw new ApplicationException('Customer checkout is disabled. Use the POS to place orders.');

@@ -6,6 +6,7 @@ use App\Http\Controllers\PosController;
 use App\Listeners\PosDashboardCards;
 use Igniter\Cart\Models\Order;
 use Igniter\Local\Facades\Location;
+use Igniter\System\Models\Settings;
 use Igniter\User\Facades\AdminAuth;
 use Igniter\User\Models\User;
 use Igniter\User\Models\UserGroup;
@@ -33,6 +34,16 @@ class PosPaymentTest extends TestCase
         $this->assertFalse((bool) $pos->service_charge_waived);
         $this->assertEquals(0.0, (float) $pos->tip_amount);
         $this->assertSame('pix', $pos->payment_method);
+    }
+
+    public function test_service_charge_percentage_comes_from_the_admin_setting(): void
+    {
+        Settings::set('pos_service_charge', 15);
+        $order = $this->cashierOrder(100);
+
+        $this->markPaid($order, ['amount_tendered' => '115']);
+
+        $this->assertEquals(15.0, (float) $this->posRow($order)->service_charge);
     }
 
     public function test_waived_service_charge_is_not_added(): void

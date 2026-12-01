@@ -30,9 +30,14 @@
             </tr>
             <tr>
                 <th colspan="2">
-                    {{ __('pos.service_charge') }} ({{ (int) round($bill['rate'] * 100) }}%)
+                    {{ __('pos.service_charge') }}
                     @if(!empty($waivable))
-                        <label><input type="checkbox" form="pay-{{ $order->order_id }}" name="waive_service_charge" value="1" data-service-toggle> {{ __('pos.waive_service_charge') }}</label>
+                        <input type="hidden" form="pay-{{ $order->order_id }}" name="waive_service_charge" value="0" data-waive-input>
+                        <button type="button" class="small icon" data-service-toggle
+                            data-remove-title="{{ __('pos.waive_service_charge') }}"
+                            data-add-title="{{ __('pos.add_service_charge') }}"
+                            title="{{ __('pos.waive_service_charge') }}"
+                            aria-label="{{ __('pos.waive_service_charge') }}">&minus;</button>
                     @endif
                 </th>
                 <td class="num" data-service

@@ -32,8 +32,6 @@ class PosController extends Controller
 
     public const array PAYMENT_METHODS = ['pix', 'credit_card', 'debit_card', 'cash', 'mixture'];
 
-    private const float SERVICE_CHARGE_RATE = 0.10;
-
     public function index(): View
     {
         $orders = DB::table('cafenapele_pos_orders as pos')
@@ -77,12 +75,18 @@ class PosController extends Controller
         ]);
     }
 
+    private function serviceChargeRate(): float
+    {
+        return max(0.0, (float) setting('pos_service_charge', 10)) / 100;
+    }
+
     private function bill(object $order, object $pos): array
     {
         $base = round((float) $order->order_total, 2);
+        $rate = $this->serviceChargeRate();
         $service = $order->processed
             ? round((float) $pos->service_charge, 2)
-            : round($base * self::SERVICE_CHARGE_RATE, 2);
+            : round($base * $rate, 2);
 
         return [
             'base' => $base,
@@ -90,7 +94,7 @@ class PosController extends Controller
             'total' => round($base + $service, 2),
             'tip' => round((float) $pos->tip_amount, 2),
             'tendered' => $pos->amount_tendered === null ? null : round((float) $pos->amount_tendered, 2),
-            'rate' => self::SERVICE_CHARGE_RATE,
+            'rate' => $rate,
             'symbol' => trim(preg_replace('/[\d.,\s\x{00A0}]+/u', '', currency_format(0))),
         ];
     }
@@ -409,7 +413,7 @@ class PosController extends Controller
     private function paymentAmounts(Order $order, bool $waived, mixed $tendered): array
     {
         $base = round((float) $order->order_total, 2);
-        $service = $waived ? 0.0 : round($base * self::SERVICE_CHARGE_RATE, 2);
+        $service = $waived ? 0.0 : round($base * $this->serviceChargeRate(), 2);
         $due = round($base + $service, 2);
         $received = round((float) $tendered, 2);
         if ($received < $due) {

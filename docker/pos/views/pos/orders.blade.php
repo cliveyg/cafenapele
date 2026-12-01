@@ -25,6 +25,8 @@
         td.amount span { margin-right: .3rem; }
         button.small { padding: .3rem .6rem; font-size: .9em; }
         summary { cursor: pointer; font-weight: bold; font-size: 1.1rem; }
+        summary .paid-tick { color: #16a34a; margin-left: .3rem; }
+        button.icon { width: 1.8rem; height: 1.8rem; padding: 0; line-height: 1; margin-left: .4rem; vertical-align: middle; }
         details.order > summary + * { margin-top: .75rem; }
     </style>
 </head>
@@ -41,7 +43,7 @@
     @forelse($orders as $order)
         @if($order->processed)
             <details class="order">
-                <summary>#{{ $order->order_id }} &middot; {{ $order->first_name }} &middot; {{ currency_format($order->bill['total']) }}</summary>
+                <summary>#{{ $order->order_id }} &middot; {{ $order->first_name }} &middot; {{ currency_format($order->bill['total']) }} &middot; {{ __('pos.paid') }} <span class="paid-tick" aria-hidden="true">&#10004;</span></summary>
         @else
             <article class="order">
                 <h2>#{{ $order->order_id }} &middot; {{ $order->first_name }}</h2>
@@ -95,13 +97,18 @@
         <p>{{ __('pos.no_orders_yet') }}</p>
     @endforelse
     <script>
-        document.querySelectorAll('[data-service-toggle]').forEach(function (box) {
-            box.addEventListener('change', function () {
-                var card = box.closest('.order');
+        document.querySelectorAll('[data-service-toggle]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var card = button.closest('.order');
+                var waiveInput = card.querySelector('[data-waive-input]');
                 var service = card.querySelector('[data-service]');
                 var total = card.querySelector('[data-bill-total]');
                 var amount = card.querySelector('input[name="amount_tendered"]');
-                var waived = box.checked;
+                var waived = waiveInput.value !== '1';
+                waiveInput.value = waived ? '1' : '0';
+                button.textContent = waived ? '+' : '\u2212';
+                button.title = waived ? button.dataset.addTitle : button.dataset.removeTitle;
+                button.setAttribute('aria-label', button.title);
                 service.textContent = waived ? service.dataset.off : service.dataset.on;
                 total.textContent = waived ? total.dataset.off : total.dataset.on;
                 amount.min = waived ? amount.dataset.minOff : amount.dataset.minOn;
