@@ -28,7 +28,7 @@
                 <th colspan="2">{{ __('pos.subtotal') }}</th>
                 <td class="num">{{ currency_format($bill['base']) }}</td>
             </tr>
-            <tr>
+            <tr class="service">
                 <th colspan="2">
                     {{ __('pos.service_charge') }}
                     @if(!empty($waivable))

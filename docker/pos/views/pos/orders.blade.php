@@ -25,7 +25,12 @@
         td.amount span { margin-right: .3rem; }
         button.small { padding: .3rem .6rem; font-size: .9em; }
         summary { cursor: pointer; font-weight: bold; font-size: 1.1rem; }
-        summary .paid-tick { color: #16a34a; margin-left: .3rem; }
+        summary .paid-line { display: block; margin-top: .25rem; font-size: .95rem; font-weight: normal; }
+        summary .paid-tick { display: inline-block; width: 1em; height: 1em; vertical-align: -.15em; margin-left: .3rem; }
+        .breakdown tr.service th, .breakdown tr.service td { white-space: nowrap; }
+        .opened { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+        .opened p { margin: 0; }
+        .opened form { margin: 0; }
         button.icon { width: 1.8rem; height: 1.8rem; padding: 0; line-height: 1; margin-left: .4rem; vertical-align: middle; }
         details.order > summary + * { margin-top: .75rem; }
     </style>
@@ -43,24 +48,29 @@
     @forelse($orders as $order)
         @if($order->processed)
             <details class="order">
-                <summary>#{{ $order->order_id }} &middot; {{ $order->first_name }} &middot; {{ currency_format($order->bill['total']) }} &middot; {{ __('pos.paid') }} <span class="paid-tick" aria-hidden="true">&#10004;</span></summary>
+                <summary>
+                    #{{ $order->order_id }} &middot; {{ $order->first_name }}
+                    <span class="paid-line">{{ currency_format($order->bill['total']) }} &middot; {{ __('pos.paid') }}<svg class="paid-tick" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                </summary>
         @else
             <article class="order">
                 <h2>#{{ $order->order_id }} &middot; {{ $order->first_name }}</h2>
         @endif
             <p>{{ $order->dining_table_id ? ($order->table_name ?? __('pos.removed_table')) : __('pos.none') }} &middot; {{ $order->processed ? __('pos.paid') : __('pos.unpaid') }}</p>
-            <p>{{ __('pos.opened_by', ['name' => $order->staff_name ?? __('pos.unknown')]) }}</p>
+            <div class="opened">
+                <p>{{ __('pos.opened_by', ['name' => $order->staff_name ?? __('pos.unknown')]) }}</p>
+                @if(!$order->processed && $order->can_manage)
+                    <form method="post" action="{{ route('pos.edit', $order->order_id) }}">
+                        @csrf
+                        <button class="small" type="submit">{{ __('pos.edit_order') }}</button>
+                    </form>
+                @endif
+            </div>
             @if($order->processed && $order->payment_method)
                 <p>{{ __('pos.payment_method') }}: {{ __('pos.payment_'.$order->payment_method) }}</p>
                 @if($order->payment_notes)
                     <p>{{ __('pos.notes') }}: {{ $order->payment_notes }}</p>
                 @endif
-            @endif
-            @if(!$order->processed && $order->can_manage)
-                <form method="post" action="{{ route('pos.edit', $order->order_id) }}">
-                    @csrf
-                    <button class="small" type="submit">{{ __('pos.edit_order') }}</button>
-                </form>
             @endif
             @include('pos.bill', [
                 'items' => $order->items,
