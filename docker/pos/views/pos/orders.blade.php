@@ -64,9 +64,6 @@
                                     @endforeach
                                 </select>
                             </label>
-                            <label>{{ __('pos.amount_received') }}
-                                <input type="number" name="amount_tendered" min="0" step="0.01">
-                            </label>
                             <small>{{ __('pos.payment_hint') }}</small>
                             <button class="primary" type="submit">{{ __('pos.mark_paid') }}</button>
                         </form>

@@ -51,6 +51,21 @@
                     data-on="{{ currency_format($bill['total']) }}"
                     data-off="{{ currency_format($bill['base']) }}">{{ currency_format($bill['total']) }}</td>
             </tr>
+            @if(!empty($waivable))
+                <tr>
+                    <th colspan="2">
+                        <label>{{ __('pos.amount_received') }}
+                            <input type="number" form="pay-{{ $order->order_id }}" name="amount_tendered" min="0" step="0.01" placeholder="{{ number_format($bill['total'], 2, '.', '') }}">
+                        </label>
+                    </th>
+                    <td></td>
+                </tr>
+            @elseif($order->processed && $bill['tendered'] !== null)
+                <tr>
+                    <th colspan="2">{{ __('pos.amount_received') }}</th>
+                    <td class="num">{{ currency_format($bill['tendered']) }}</td>
+                </tr>
+            @endif
         </tbody>
     </table>
 </div>

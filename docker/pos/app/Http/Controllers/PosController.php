@@ -43,7 +43,7 @@ class PosController extends Controller
             ->where('orders.location_id', Location::getId())
             ->select('orders.order_id', 'orders.first_name', 'orders.order_total', 'orders.processed',
                 'pos.version', 'pos.staff_id', 'pos.dining_table_id', 'dining_tables.name as table_name',
-                'pos.payment_method', 'pos.service_charge', 'pos.tip_amount',
+                'pos.payment_method', 'pos.service_charge', 'pos.tip_amount', 'pos.amount_tendered',
                 'staff.name as staff_name')
             ->orderByDesc('orders.order_id')->get()
             ->map(function ($order): object {
@@ -88,6 +88,7 @@ class PosController extends Controller
             'service' => $service,
             'total' => round($base + $service, 2),
             'tip' => round((float) $pos->tip_amount, 2),
+            'tendered' => $pos->amount_tendered === null ? null : round((float) $pos->amount_tendered, 2),
             'rate' => self::SERVICE_CHARGE_RATE,
         ];
     }
