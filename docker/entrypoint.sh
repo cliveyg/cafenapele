@@ -32,6 +32,12 @@ if ! grep -Eq '^APP_KEY=.+' "$PERSIST_ENV" && [ -z "${APP_KEY}" ]; then
     php artisan key:generate --force
 fi
 
+# The test database is tmpfs and starts empty, so create TastyIgniter core tables first.
+# Live stacks run igniter:install once by hand (see README), so this only runs in testing.
+if [ "${APP_ENV}" = "testing" ]; then
+    php artisan igniter:up --force --no-interaction
+fi
+
 php artisan migrate --path=database/migrations/2026_11_27_000001_create_pos_orders_table.php --force --no-interaction
 php artisan migrate --path=database/migrations/2026_11_28_000001_add_staff_to_pos_orders.php --force --no-interaction
 php artisan migrate --path=database/migrations/2026_11_30_000001_add_payment_to_pos_orders.php --force --no-interaction
