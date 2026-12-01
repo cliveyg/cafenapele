@@ -87,7 +87,7 @@ class PosStaffOwnershipTest extends TestCase
 
     private function openOrderBy(User $staff): Order
     {
-        $order = Order::factory()->create(['processed' => false]);
+        $order = Order::factory()->create(['processed' => false, 'order_date' => now()->toDateString()]);
         Location::shouldReceive('getId')->andReturn($order->location_id)->byDefault();
         Location::shouldReceive('current')->andReturnNull()->byDefault();
         Location::shouldReceive('currentOrDefault')->andReturnNull()->byDefault();

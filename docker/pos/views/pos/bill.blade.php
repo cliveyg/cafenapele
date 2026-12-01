@@ -29,7 +29,7 @@
                 <td class="num">{{ currency_format($bill['base']) }}</td>
             </tr>
             <tr>
-                <th>
+                <th colspan="2">
                     {{ __('pos.service_charge') }} ({{ (int) round($bill['rate'] * 100) }}%)
                     @if(!empty($waivable))
                         <label><input type="checkbox" form="pay-{{ $order->order_id }}" name="waive_service_charge" value="1" data-service-toggle> {{ __('pos.waive_service_charge') }}</label>
@@ -45,7 +45,7 @@
                     <td class="num">{{ currency_format($bill['tip']) }}</td>
                 </tr>
             @endif
-            <tr>
+            <tr class="total">
                 <th colspan="2">{{ __('pos.total') }}</th>
                 <td class="num" data-bill-total
                     data-on="{{ currency_format($bill['total']) }}"
@@ -53,16 +53,15 @@
             </tr>
             @if(!empty($waivable))
                 <tr>
-                    <th colspan="2">
-                        <label>{{ __('pos.amount_received') }}
-                            <input type="number" form="pay-{{ $order->order_id }}" name="amount_tendered" required
-                                min="{{ number_format($bill['total'], 2, '.', '') }}" step="0.01"
-                                data-min-on="{{ number_format($bill['total'], 2, '.', '') }}"
-                                data-min-off="{{ number_format($bill['base'], 2, '.', '') }}"
-                                value="{{ number_format($bill['total'], 2, '.', '') }}">
-                        </label>
-                    </th>
-                    <td></td>
+                    <th colspan="2">{{ __('pos.amount_received') }}</th>
+                    <td class="num amount">
+                        <span>{{ $bill['symbol'] }}</span>
+                        <input type="number" form="pay-{{ $order->order_id }}" name="amount_tendered" required
+                            min="{{ number_format($bill['total'], 2, '.', '') }}" step="0.01"
+                            data-min-on="{{ number_format($bill['total'], 2, '.', '') }}"
+                            data-min-off="{{ number_format($bill['base'], 2, '.', '') }}"
+                            value="{{ number_format($bill['total'], 2, '.', '') }}">
+                    </td>
                 </tr>
             @elseif($order->processed && $bill['tendered'] !== null)
                 <tr>

@@ -18,7 +18,14 @@
         th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #ddd; }
         td.num, th.num { text-align: right; }
         .breakdown th { font-weight: normal; }
-        .breakdown tr:last-child th, .breakdown tr:last-child td { font-weight: bold; }
+        .breakdown tr.total th, .breakdown tr.total td { font-weight: bold; }
+        input, select, textarea { font: inherit; }
+        input[type=number] { width: 9rem; text-align: right; padding: .3rem .4rem; border: 1px solid #bbb; border-radius: .3rem; }
+        td.amount { white-space: nowrap; }
+        td.amount span { margin-right: .3rem; }
+        button.small { padding: .3rem .6rem; font-size: .9em; }
+        summary { cursor: pointer; font-weight: bold; font-size: 1.1rem; }
+        details.order > summary + * { margin-top: .75rem; }
     </style>
 </head>
 <body>
@@ -32,9 +39,14 @@
         <button class="primary" type="submit">{{ __('pos.new_order') }}</button>
     </form>
     @forelse($orders as $order)
-        <article class="order">
-            <h2>#{{ $order->order_id }} &middot; {{ $order->first_name }}</h2>
-            <p>{{ __('pos.table') }}: {{ $order->dining_table_id ? ($order->table_name ?? __('pos.removed_table')) : __('pos.none') }} &middot; {{ $order->processed ? __('pos.paid') : __('pos.unpaid') }}</p>
+        @if($order->processed)
+            <details class="order">
+                <summary>#{{ $order->order_id }} &middot; {{ $order->first_name }} &middot; {{ currency_format($order->bill['total']) }}</summary>
+        @else
+            <article class="order">
+                <h2>#{{ $order->order_id }} &middot; {{ $order->first_name }}</h2>
+        @endif
+            <p>{{ $order->dining_table_id ? ($order->table_name ?? __('pos.removed_table')) : __('pos.none') }} &middot; {{ $order->processed ? __('pos.paid') : __('pos.unpaid') }}</p>
             <p>{{ __('pos.opened_by', ['name' => $order->staff_name ?? __('pos.unknown')]) }}</p>
             @if($order->processed && $order->payment_method)
                 <p>{{ __('pos.payment_method') }}: {{ __('pos.payment_'.$order->payment_method) }}</p>
@@ -42,58 +54,58 @@
                     <p>{{ __('pos.notes') }}: {{ $order->payment_notes }}</p>
                 @endif
             @endif
+            @if(!$order->processed && $order->can_manage)
+                <form method="post" action="{{ route('pos.edit', $order->order_id) }}">
+                    @csrf
+                    <button class="small" type="submit">{{ __('pos.edit_order') }}</button>
+                </form>
+            @endif
             @include('pos.bill', [
                 'items' => $order->items,
                 'bill' => $order->bill,
                 'order' => $order,
                 'waivable' => !$order->processed && $order->can_pay,
             ])
-            @if(!$order->processed && ($order->can_manage || $order->can_pay))
+            @if(!$order->processed && $order->can_pay)
                 <div class="actions">
-                    @if($order->can_manage)
-                        <form method="post" action="{{ route('pos.edit', $order->order_id) }}">
-                            @csrf
-                            <button type="submit">{{ __('pos.edit_order') }}</button>
-                        </form>
-                    @endif
-                    @if($order->can_pay)
-                        <form id="pay-{{ $order->order_id }}" method="post" action="{{ route('pos.paid', $order->order_id) }}" class="payment" onsubmit="return confirm('{{ __('pos.confirm_mark_paid') }}')">
-                            @csrf
-                            <input type="hidden" name="version" value="{{ $order->version }}">
-                            <label>{{ __('pos.payment_method') }}
-                                <select name="payment_method" required>
-                                    @foreach($paymentMethods as $method)
-                                        <option value="{{ $method }}">{{ __('pos.payment_'.$method) }}</option>
-                                    @endforeach
-                                </select>
-                            </label>
-                            <small>{{ __('pos.payment_hint') }}</small>
-                            <label>{{ __('pos.notes') }}
-                                <textarea name="notes" rows="2" maxlength="1000"></textarea>
-                            </label>
-                            <button class="primary" type="submit">{{ __('pos.mark_paid') }}</button>
-                        </form>
-                    @endif
+                    <form id="pay-{{ $order->order_id }}" method="post" action="{{ route('pos.paid', $order->order_id) }}" class="payment" onsubmit="return confirm('{{ __('pos.confirm_mark_paid') }}')">
+                        @csrf
+                        <input type="hidden" name="version" value="{{ $order->version }}">
+                        <label>{{ __('pos.payment_method') }}
+                            <select name="payment_method" required>
+                                @foreach($paymentMethods as $method)
+                                    <option value="{{ $method }}">{{ __('pos.payment_'.$method) }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <small>{{ __('pos.payment_hint') }}</small>
+                        <label>{{ __('pos.notes') }}
+                            <textarea name="notes" rows="2" maxlength="1000"></textarea>
+                        </label>
+                        <button class="primary" type="submit">{{ __('pos.mark_paid') }}</button>
+                    </form>
                 </div>
             @endif
-        </article>
+        @if($order->processed)
+            </details>
+        @else
+            </article>
+        @endif
     @empty
         <p>{{ __('pos.no_orders_yet') }}</p>
     @endforelse
     <script>
         document.querySelectorAll('[data-service-toggle]').forEach(function (box) {
             box.addEventListener('change', function () {
-                var article = box.closest('article');
-                var service = article.querySelector('[data-service]');
-                var total = article.querySelector('[data-bill-total]');
+                var card = box.closest('.order');
+                var service = card.querySelector('[data-service]');
+                var total = card.querySelector('[data-bill-total]');
+                var amount = card.querySelector('input[name="amount_tendered"]');
                 var waived = box.checked;
-                var amount = article.querySelector('input[name="amount_tendered"]');
                 service.textContent = waived ? service.dataset.off : service.dataset.on;
                 total.textContent = waived ? total.dataset.off : total.dataset.on;
-                if (amount) {
-                    amount.min = waived ? amount.dataset.minOff : amount.dataset.minOn;
-                    if (parseFloat(amount.value) < parseFloat(amount.min)) amount.value = amount.min;
-                }
+                amount.min = waived ? amount.dataset.minOff : amount.dataset.minOn;
+                if (parseFloat(amount.value) < parseFloat(amount.min)) amount.value = amount.min;
             });
         });
     </script>

@@ -41,11 +41,12 @@ class PosController extends Controller
             ->leftJoin('dining_tables', 'dining_tables.id', '=', 'pos.dining_table_id')
             ->leftJoin('admin_users as staff', 'staff.user_id', '=', 'pos.staff_id')
             ->where('orders.location_id', Location::getId())
+            ->whereDate('orders.order_date', today())
             ->select('orders.order_id', 'orders.first_name', 'orders.order_total', 'orders.processed',
                 'pos.version', 'pos.staff_id', 'pos.dining_table_id', 'dining_tables.name as table_name',
                 'pos.payment_method', 'pos.service_charge', 'pos.tip_amount', 'pos.amount_tendered', 'pos.payment_notes',
                 'staff.name as staff_name')
-            ->orderByDesc('orders.order_id')->get()
+            ->orderBy('orders.processed')->orderByDesc('orders.order_id')->get()
             ->map(function ($order): object {
                 $order->can_manage = $this->canManageOrder($order->staff_id);
                 $order->can_pay = $this->canPayOrder($order->staff_id);
@@ -90,6 +91,7 @@ class PosController extends Controller
             'tip' => round((float) $pos->tip_amount, 2),
             'tendered' => $pos->amount_tendered === null ? null : round((float) $pos->amount_tendered, 2),
             'rate' => self::SERVICE_CHARGE_RATE,
+            'symbol' => trim(preg_replace('/[\d.,\s\x{00A0}]+/u', '', currency_format(0))),
         ];
     }
 

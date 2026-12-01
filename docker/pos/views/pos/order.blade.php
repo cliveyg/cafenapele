@@ -17,7 +17,7 @@
 </head>
 <body>
     <h1>{{ __('pos.order_heading', ['id' => $order->order_id, 'name' => $order->first_name]) }}</h1>
-    <p>{{ __('pos.table') }}: {{ $tableName ?? __('pos.none') }}</p>
+    <p>{{ $tableName ?? __('pos.none') }}</p>
     <p>{{ __('pos.status') }}: {{ $order->processed ? __('pos.paid') : __('pos.unpaid') }}</p>
 
     @include('pos.bill', ['items' => $items, 'bill' => $bill, 'order' => $order, 'waivable' => false])

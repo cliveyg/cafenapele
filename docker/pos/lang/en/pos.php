@@ -35,7 +35,7 @@ return [
     'opened_by' => 'Opened by :name',
     'unknown' => 'unknown',
     'edit_order' => 'Edit order',
-    'mark_paid' => 'Mark paid',
+    'mark_paid' => 'Mark Paid',
     'confirm_mark_paid' => 'Mark this order as paid externally?',
     'no_orders_yet' => 'No orders yet.',
     'customer_session_active' => 'Sign out of the customer account before placing a staff order.',
