@@ -55,7 +55,11 @@
                 <tr>
                     <th colspan="2">
                         <label>{{ __('pos.amount_received') }}
-                            <input type="number" form="pay-{{ $order->order_id }}" name="amount_tendered" min="0" step="0.01" placeholder="{{ number_format($bill['total'], 2, '.', '') }}">
+                            <input type="number" form="pay-{{ $order->order_id }}" name="amount_tendered" required
+                                min="{{ number_format($bill['total'], 2, '.', '') }}" step="0.01"
+                                data-min-on="{{ number_format($bill['total'], 2, '.', '') }}"
+                                data-min-off="{{ number_format($bill['base'], 2, '.', '') }}"
+                                value="{{ number_format($bill['total'], 2, '.', '') }}">
                         </label>
                     </th>
                     <td></td>

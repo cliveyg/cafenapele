@@ -30,7 +30,7 @@ class PosController extends Controller
 
     private const array CASHIER_GROUPS = ['cashiers'];
 
-    public const array PAYMENT_METHODS = ['pix', 'credit_card', 'debit_card', 'cash'];
+    public const array PAYMENT_METHODS = ['pix', 'credit_card', 'debit_card', 'cash', 'mixture'];
 
     private const float SERVICE_CHARGE_RATE = 0.10;
 
@@ -43,7 +43,7 @@ class PosController extends Controller
             ->where('orders.location_id', Location::getId())
             ->select('orders.order_id', 'orders.first_name', 'orders.order_total', 'orders.processed',
                 'pos.version', 'pos.staff_id', 'pos.dining_table_id', 'dining_tables.name as table_name',
-                'pos.payment_method', 'pos.service_charge', 'pos.tip_amount', 'pos.amount_tendered',
+                'pos.payment_method', 'pos.service_charge', 'pos.tip_amount', 'pos.amount_tendered', 'pos.payment_notes',
                 'staff.name as staff_name')
             ->orderByDesc('orders.order_id')->get()
             ->map(function ($order): object {
@@ -361,7 +361,10 @@ class PosController extends Controller
             'version' => ['required', 'integer', 'min:1'],
             'payment_method' => ['required', Rule::in(self::PAYMENT_METHODS)],
             'waive_service_charge' => ['nullable', 'boolean'],
-            'amount_tendered' => ['nullable', 'numeric', 'min:0', 'max:999999999.99'],
+            'amount_tendered' => ['required', 'numeric', 'min:0', 'max:999999999.99'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'amount_tendered.required' => __('pos.amount_required'),
         ]);
         DB::transaction(function () use ($order, $data): void {
             $pos = DB::table('cafenapele_pos_orders')->where('order_id', $order)->lockForUpdate()->first();
@@ -386,6 +389,7 @@ class PosController extends Controller
                 'service_charge_waived' => $amounts['waived'],
                 'amount_tendered' => $amounts['tendered'],
                 'tip_amount' => $amounts['tip'],
+                'payment_notes' => $data['notes'] ?? null,
                 'version' => $pos->version + 1,
                 'updated_at' => now(),
             ]);
@@ -405,7 +409,7 @@ class PosController extends Controller
         $base = round((float) $order->order_total, 2);
         $service = $waived ? 0.0 : round($base * self::SERVICE_CHARGE_RATE, 2);
         $due = round($base + $service, 2);
-        $received = $tendered === null || $tendered === '' ? $due : round((float) $tendered, 2);
+        $received = round((float) $tendered, 2);
         if ($received < $due) {
             throw ValidationException::withMessages(['version' => __('pos.amount_below_due', ['amount' => currency_format($due)])]);
         }

@@ -73,7 +73,7 @@ class PosStaffOwnershipTest extends TestCase
 
     private function markPaid(Order $order): void
     {
-        $request = Request::create('/pos/orders/'.$order->getKey().'/paid', 'POST', ['version' => 1, 'payment_method' => 'cash']);
+        $request = Request::create('/pos/orders/'.$order->getKey().'/paid', 'POST', ['version' => 1, 'payment_method' => 'cash', 'amount_tendered' => '1000']);
         $request->setLaravelSession($this->app['session']->driver());
 
         (new PosController)->paid($request, $order->getKey());

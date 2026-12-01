@@ -38,6 +38,9 @@
             <p>{{ __('pos.opened_by', ['name' => $order->staff_name ?? __('pos.unknown')]) }}</p>
             @if($order->processed && $order->payment_method)
                 <p>{{ __('pos.payment_method') }}: {{ __('pos.payment_'.$order->payment_method) }}</p>
+                @if($order->payment_notes)
+                    <p>{{ __('pos.notes') }}: {{ $order->payment_notes }}</p>
+                @endif
             @endif
             @include('pos.bill', [
                 'items' => $order->items,
@@ -65,6 +68,9 @@
                                 </select>
                             </label>
                             <small>{{ __('pos.payment_hint') }}</small>
+                            <label>{{ __('pos.notes') }}
+                                <textarea name="notes" rows="2" maxlength="1000"></textarea>
+                            </label>
                             <button class="primary" type="submit">{{ __('pos.mark_paid') }}</button>
                         </form>
                     @endif
@@ -81,8 +87,13 @@
                 var service = article.querySelector('[data-service]');
                 var total = article.querySelector('[data-bill-total]');
                 var waived = box.checked;
+                var amount = article.querySelector('input[name="amount_tendered"]');
                 service.textContent = waived ? service.dataset.off : service.dataset.on;
                 total.textContent = waived ? total.dataset.off : total.dataset.on;
+                if (amount) {
+                    amount.min = waived ? amount.dataset.minOff : amount.dataset.minOn;
+                    if (parseFloat(amount.value) < parseFloat(amount.min)) amount.value = amount.min;
+                }
             });
         });
     </script>

@@ -70,6 +70,26 @@ class PosPaymentTest extends TestCase
         $this->assertFalse((bool) Order::find($order->getKey())->processed);
     }
 
+    public function test_blank_amount_received_is_rejected(): void
+    {
+        $order = $this->cashierOrder(100);
+
+        $this->expectException(ValidationException::class);
+
+        $this->markPaid($order, ['amount_tendered' => '']);
+    }
+
+    public function test_mixture_payment_and_notes_are_stored(): void
+    {
+        $order = $this->cashierOrder(100);
+
+        $this->markPaid($order, ['payment_method' => 'mixture', 'amount_tendered' => '110', 'notes' => 'Card 60, cash 50']);
+
+        $pos = $this->posRow($order);
+        $this->assertSame('mixture', $pos->payment_method);
+        $this->assertSame('Card 60, cash 50', $pos->payment_notes);
+    }
+
     public function test_unknown_payment_method_is_rejected(): void
     {
         $order = $this->cashierOrder(100);
