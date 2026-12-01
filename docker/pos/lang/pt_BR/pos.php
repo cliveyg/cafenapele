@@ -67,7 +67,6 @@ return [
     'payment_debit_card' => 'Cartão de débito',
     'payment_cash' => 'Dinheiro',
     'payment_mixture' => 'Misto',
-    'payment_hint' => 'Informe o valor recebido. Qualquer valor acima do total é registrado como gorjeta.',
     'notes' => 'Observações',
     'service_charge' => 'Serviço',
     'waive_service_charge' => 'Remover taxa de serviço',

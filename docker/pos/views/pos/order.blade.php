@@ -10,6 +10,9 @@
         .button { display: inline-block; padding: .7rem 1rem; border: 1px solid #444; border-radius: .4rem; background: white; color: #111; text-decoration: none; }
         .primary { background: #d83a00; color: white; border-color: #d83a00; }
         table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        .bill table { table-layout: fixed; }
+        .bill th:last-child, .bill td:last-child { width: 10rem; }
+        .bill td.amount input[type=number] { width: 7rem; }
         th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #ddd; }
         td.num, th.num { text-align: right; }
         .actions { display: flex; flex-wrap: wrap; gap: .5rem; }

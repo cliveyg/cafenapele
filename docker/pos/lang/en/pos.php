@@ -60,7 +60,6 @@ return [
     'payment_debit_card' => 'Debit card',
     'payment_cash' => 'Cash',
     'payment_mixture' => 'Mixture',
-    'payment_hint' => 'Enter the amount received. Any amount above the total is recorded as a tip.',
     'notes' => 'Notes',
     'service_charge' => 'Service',
     'waive_service_charge' => 'Remove service charge',

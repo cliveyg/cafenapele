@@ -25,7 +25,10 @@
         td.amount span { margin-right: .3rem; }
         button.small { padding: .3rem .6rem; font-size: .9em; }
         summary { cursor: pointer; font-weight: bold; font-size: 1.1rem; }
-        summary .paid-line { display: block; margin-top: .25rem; font-size: .95rem; font-weight: normal; }
+        summary .paid-line { display: block; margin-top: .25rem; }
+        .bill table { table-layout: fixed; }
+        .bill th:last-child, .bill td:last-child { width: 10rem; }
+        .bill td.amount input[type=number] { width: 7rem; }
         summary .paid-tick { display: inline-block; width: 1em; height: 1em; vertical-align: -.15em; margin-left: .3rem; }
         .breakdown tr.service th, .breakdown tr.service td { white-space: nowrap; }
         .opened { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
@@ -90,7 +93,6 @@
                                 @endforeach
                             </select>
                         </label>
-                        <small>{{ __('pos.payment_hint') }}</small>
                         <label>{{ __('pos.notes') }}
                             <textarea name="notes" rows="2" maxlength="1000"></textarea>
                         </label>
