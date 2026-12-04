@@ -13,6 +13,13 @@ return new class extends Migration
             return;
         }
 
+        $hasIndex = collect(Schema::getIndexes('admin_users'))
+            ->contains(fn (array $index): bool => $index['name'] === 'admin_users_username_unique');
+
+        if ($hasIndex) {
+            return;
+        }
+
         $duplicates = DB::table('admin_users')
             ->select('username', DB::raw('COUNT(*) as total'))
             ->groupBy('username')
