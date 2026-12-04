@@ -29,3 +29,6 @@ Homestead.json
 .env.production
 .phpactor.json
 auth.json
+
+# Self-signed TLS certificate for nginx (generated per host, see README)
+docker/certs/
