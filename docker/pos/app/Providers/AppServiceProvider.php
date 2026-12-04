@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Http\Controllers\AdminLoginController;
 use App\Http\Controllers\PosController;
+use App\Http\Middleware\PosLocale;
 use App\Http\Requests\PosSettingsRequest;
 use App\Http\Requests\StaffRequest;
 use App\Listeners\PosDashboardCards;
@@ -29,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Route::middleware(['web', 'igniter', CheckLocation::class, CartMiddleware::class])
+        Route::middleware(['web', 'igniter', CheckLocation::class, CartMiddleware::class, PosLocale::class])
             ->prefix('pos')
             ->name('pos.')
             ->group(function (): void {
