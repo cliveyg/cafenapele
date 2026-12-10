@@ -36,6 +36,10 @@ COPY docker/pos/app/ /var/www/html/app/
 COPY docker/pos/database/ /var/www/html/database/
 COPY docker/pos/lang/ /var/www/html/lang/
 COPY docker/pos/views/ /var/www/html/resources/views/
+COPY docker/extensions/ /var/www/html/extensions/
+RUN composer config repositories.cafenapele-ingredient-stock path extensions/cafenapele/ingredient-stock \
+    && composer require cafenapele/ingredient-stock:@dev --no-interaction \
+    && composer clear-cache
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh \
     && chown -R www-data:www-data /var/www/html \

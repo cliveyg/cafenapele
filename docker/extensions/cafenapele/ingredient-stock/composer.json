@@ -1,0 +1,20 @@
+{
+    "name": "cafenapele/ingredient-stock",
+    "type": "tastyigniter-package",
+    "description": "Restock ingredients in packs (e.g. loaves of bread) and track ingredient stock in single units.",
+    "license": "proprietary",
+    "require": {
+        "tastyigniter/ti-ext-cart": "^v4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Cafenapele\\IngredientStock\\": "src/"
+        }
+    },
+    "extra": {
+        "tastyigniter-extension": {
+            "code": "cafenapele.ingredientstock",
+            "name": "Ingredient Stock"
+        }
+    }
+}

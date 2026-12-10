@@ -42,6 +42,7 @@ php artisan migrate --path=database/migrations/2026_11_27_000001_create_pos_orde
 php artisan migrate --path=database/migrations/2026_11_28_000001_add_staff_to_pos_orders.php --force --no-interaction
 php artisan migrate --path=database/migrations/2026_11_30_000001_add_payment_to_pos_orders.php --force --no-interaction
 php artisan migrate --path=database/migrations/2026_12_01_000001_add_notes_to_pos_orders.php --force --no-interaction
+php artisan migrate --path=extensions/cafenapele/ingredient-stock/database/migrations/2026_12_10_000001_add_pack_size_to_ingredients.php --force --no-interaction
 
 php artisan storage:link >/dev/null 2>&1 || true
 chown -R www-data:www-data public storage bootstrap/cache extensions themes 2>/dev/null || true
