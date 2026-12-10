@@ -9,7 +9,7 @@
                     type="text"
                     class="form-control input-lg"
                     wire:model="form.username"
-                    placeholder="Username"
+                    placeholder="@lang('pos.username')"
                     autocomplete="username"
                     required
                 />
