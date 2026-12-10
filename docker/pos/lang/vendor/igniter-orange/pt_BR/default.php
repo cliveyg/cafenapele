@@ -148,7 +148,7 @@ return [
     'button_confirm' => 'Confirmar',
     'button_payment' => 'Continuar para o pagamento',
     'button_more_reviews' => 'Clique para ver mais avaliações',
-    'button_view_cart' => 'Ver pedido',
+    'button_view_cart' => 'Ver Pedido',
     'button_register' => 'Cadastrar-se',
     'button_show_more_options' => 'Mostrar mais',
     'button_show_less_options' => 'Mostrar menos',

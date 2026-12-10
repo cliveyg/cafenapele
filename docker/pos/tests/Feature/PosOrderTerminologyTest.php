@@ -29,9 +29,11 @@ class PosOrderTerminologyTest extends TestCase
     {
         app()->setLocale('pt_BR');
 
+        $this->assertSame('Ver Cardápio', __('pos.view_menu'));
+        $this->assertSame('Ver Pedidos', __('pos.view_orders'));
         $this->assertSame('Pedido', __('igniter.cart::default.text_basket'));
         $this->assertSame('Pedido', __('igniter.orange::default.cart_title'));
-        $this->assertSame('Ver pedido', __('igniter.orange::default.button_view_cart'));
+        $this->assertSame('Ver Pedido', __('igniter.orange::default.button_view_cart'));
         $this->assertSame('Este pedido não está mais atual. Recarregue a página.', __('pos.stale_cart_reload_page'));
     }
 

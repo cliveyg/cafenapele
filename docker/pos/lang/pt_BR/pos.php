@@ -6,6 +6,7 @@ return [
     'username' => 'Usuário',
     'checkout_disabled' => 'O checkout do cliente está desativado. Use o PDV para fazer pedidos.',
     'view_orders' => 'Ver Pedidos',
+    'view_menu' => 'Ver Cardápio',
     'menu' => 'Cardápio',
     'all_orders' => 'Todos os pedidos',
     'orders' => 'Pedidos',
