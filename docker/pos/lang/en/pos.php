@@ -4,6 +4,7 @@ return [
     'admin' => 'Admin',
     'logout' => 'Logout',
     'username' => 'Username',
+    'checkout_disabled' => 'Customer checkout is disabled. Use the POS to place orders.',
     'view_orders' => 'View Orders',
     'menu' => 'Menu',
     'all_orders' => 'All orders',

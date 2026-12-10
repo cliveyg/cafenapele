@@ -30,7 +30,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Route::middleware(['web', 'igniter', CheckLocation::class, CartMiddleware::class, PosLocale::class])
+        // Appended to the igniter group so the logged-in user's locale applies to front-end and admin pages too.
+        // It runs after Flame's Localization middleware, which would otherwise reset the locale from the session/browser.
+        Route::pushMiddlewareToGroup('igniter', PosLocale::class);
+
+        Route::middleware(['web', 'igniter', CheckLocation::class, CartMiddleware::class])
             ->prefix('pos')
             ->name('pos.')
             ->group(function (): void {
@@ -82,7 +86,7 @@ class AppServiceProvider extends ServiceProvider
 
 
         Event::listen('igniter.orange.checkCheckoutSecurity', function (): void {
-            throw new ApplicationException('Customer checkout is disabled. Use the POS to place orders.');
+            throw new ApplicationException(lang('pos.checkout_disabled'));
         });
     }
 }
