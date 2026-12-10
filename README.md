@@ -27,4 +27,4 @@ This branch contains an incomplete POS prototype. Do not deploy it or use it for
 
 POS orders use one customer name, kept with the order history. They do not create customer accounts or collect surnames, email addresses or telephone numbers. Customer emails are suppressed when staff mark an order paid through the POS; configured staff notifications still apply.
 
-An edit is refused if the original item or order totals cannot be restored, such as when a discount or other cart condition has changed. The saved order is left unchanged.
+An edit is refused if the original item or order totals cannot be restored, such as when a discount or other order condition has changed. The saved order is left unchanged.

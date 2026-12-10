@@ -11,7 +11,7 @@ return [
     'text_set_default' => 'DEFINIR COMO PADRÃO',
     'text_default_address' => 'Meu Endereço Padrão',
     'text_no_default_address' => 'Você não tem um endereço padrão',
-    'text_no_cart_items' => 'Não há itens do cardápio adicionados ao seu carrinho.',
+    'text_no_cart_items' => 'Não há itens do cardápio adicionados ao seu pedido.',
     'text_charts_customers' => 'Clientes',
     'text_total_customer' => 'Total de Clientes',
 

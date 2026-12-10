@@ -279,7 +279,7 @@ class PosController extends Controller
     }
 
     /**
-     * Adds cart items to an existing order without replacing its current items.
+     * Adds the working order's items to an existing order without replacing its current items.
      */
     private function appendItems(Order $order, iterable $cartItems): void
     {
